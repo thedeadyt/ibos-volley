@@ -1,0 +1,30 @@
+version: '3.8'
+services:
+  app:
+    build:
+      context: .
+    container_name: ibos-volley-app
+    restart: unless-stopped
+    ports:
+      - "3010:3000"
+    networks:
+      - alex2-net
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: development
+      VITE_BASE_PATH: /sites/ibos-volley
+    volumes:
+      - ./src:/app/src
+      - ./.tanstack:/app/.tanstack
+      - ./public:/app/public
+      - ./vite.config.ts:/app/vite.config.ts
+      - ./package.json:/app/package.json
+      - ./package-lock.json:/app/package-lock.json
+      - ./tsconfig.json:/app/tsconfig.json
+    command: >
+      sh -c "sed -i 's/rename: (oldPath, newPath) => fsp.rename(oldPath, newPath)/rename: (oldPath, newPath) => fsp.copyFile(oldPath, newPath).then(() => fsp.unlink(oldPath))/' /app/node_modules/@tanstack/router-generator/dist/esm/generator.js && node_modules/.bin/vite dev --host 0.0.0.0 --port 3000"
+
+networks:
+  alex2-net:
+    external: true
